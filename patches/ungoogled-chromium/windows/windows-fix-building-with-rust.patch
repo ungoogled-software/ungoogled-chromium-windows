@@ -31,7 +31,15 @@
    #
 --- a/build/rust/allocator/lib.rs
 +++ b/build/rust/allocator/lib.rs
-@@ -114,15 +114,4 @@ mod both_allocators {
+@@ -88,6 +88,7 @@ mod rust_allocator {
+ ///
+ /// TODO(https://crbug.com/410596442): Stop using internal features here.
+ mod both_allocators {
++    #[allow(unused_imports)]
+     use alloc_error_handler_impl_ffi::root::rust_allocator_internal as ffi;
+ 
+     /// As part of rustc's contract for using `#[global_allocator]` without
+@@ -114,15 +115,4 @@ mod both_allocators {
      fn __rust_alloc_error_handler_should_panic() -> u8 {
          0
      }

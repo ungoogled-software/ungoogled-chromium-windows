@@ -17,22 +17,27 @@
        "//build:branding_buildflags",
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -5467,7 +5467,6 @@ std::wstring ChromeContentBrowserClient:
- #endif
-     case sandbox::mojom::Sandbox::kPrintCompositor:
-     case sandbox::mojom::Sandbox::kAudio:
--    case sandbox::mojom::Sandbox::kScreenAI:
-     case sandbox::mojom::Sandbox::kPlatformRuntime:
-     case sandbox::mojom::Sandbox::kSpeechRecognition:
-     case sandbox::mojom::Sandbox::kPdfConversion:
-@@ -5576,7 +5575,6 @@ bool ChromeContentBrowserClient::PreSpaw
-     case sandbox::mojom::Sandbox::kPrintBackend:
- #endif
-     case sandbox::mojom::Sandbox::kPrintCompositor:
--    case sandbox::mojom::Sandbox::kScreenAI:
-     case sandbox::mojom::Sandbox::kAudio:
-     case sandbox::mojom::Sandbox::kOnDeviceModelExecution:
-     case sandbox::mojom::Sandbox::kSpeechRecognition:
+@@ -8868,20 +8868,6 @@ bool ChromeContentBrowserClient::SetupEm
+                                    soda_language_pack_path.value()));
+     return true;
+   }
+-  if (sandbox_type == sandbox::mojom::Sandbox::kScreenAI) {
+-    // ScreenAI service needs read access to ScreenAI component binary path to
+-    // load it.
+-    base::FilePath screen_ai_binary_path =
+-        screen_ai::ScreenAIInstallState::GetInstance()
+-            ->get_component_binary_path();
+-    if (screen_ai_binary_path.empty()) {
+-      VLOG(1) << "Screen AI component not found.";
+-      return false;
+-    }
+-    return serializer->SetParameter(
+-        sandbox::policy::kParamScreenAiComponentPath,
+-        screen_ai_binary_path.value());
+-  }
+   if (sandbox_type == sandbox::mojom::Sandbox::kOnDeviceTranslation) {
+     auto translatekit_binary_path =
+         on_device_translation::ComponentManager::GetInstance()
 --- a/chrome/browser/safe_browsing/BUILD.gn
 +++ b/chrome/browser/safe_browsing/BUILD.gn
 @@ -7,6 +7,7 @@ import("//components/safe_browsing/build
